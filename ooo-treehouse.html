@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ooo Treehouse — Minecraft Bedrock build guide</title>
+<meta name="description" content="A layer-by-layer Minecraft Bedrock guide to building an Adventure Time style treehouse: full material counts, blueprints, interior fit-out and commands.">
+<style>
+/* ============ tokens ============ */
+:root{
+  --ink:#16233C;
+  --ink-2:#3B4E70;
+  --ink-3:#7286A8;
+  --sky-1:#C6EDFB;
+  --sky-2:#8FD5F0;
+  --paper:#FFF9EC;
+  --paper-2:#FFF0D2;
+  --grass:#63C24C;
+  --grass-d:#3E9639;
+  --gum:#FF8FB6;
+  --banana:#FFCB3D;
+  --bark:#8A5A32;
+  --berry:#7C4DBA;
+  --blueprint:#132038;
+
+  --display:"Trebuchet MS","Segoe UI",Avenir,"Nimbus Sans",sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace;
+
+  --r:18px;
+  --pop:6px 6px 0 var(--ink);
+  --pop-sm:4px 4px 0 var(--ink);
+  --line:3px solid var(--ink);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  margin:0;
+  font-family:var(--body);
+  color:var(--ink);
+  background:var(--paper);
+  line-height:1.6;
+  -webkit-text-size-adjust:100%;
+}
+img,canvas,svg{display:block;max-width:100%}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.05;margin:0;letter-spacing:-.01em}
+a{color:var(--ink)}
+button{font:inherit;color:inherit}
+
+.wrap{width:min(1180px,92vw);margin-inline:auto}
+
+/* ============ sticker primitives ============ */
+.card{
+  background:var(--paper);
+  border:var(--line);
+  border-radius:var(--r);
+  box-shadow:var(--pop);
+}
+.chip{
+  display:inline-flex;align-items:center;gap:.45em;
+  border:2px solid var(--ink);border-radius:999px;
+  padding:.3em .8em;font-size:.82rem;font-weight:700;
+  background:var(--paper);white-space:nowrap;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.5em;
+  border:2px solid var(--ink);border-radius:999px;
+  background:var(--paper);padding:.5em 1em;font-weight:700;
+  cursor:pointer;box-shadow:var(--pop-sm);
+  transition:transform .08s ease, box-shadow .08s ease;
+}
+.btn:hover{transform:translate(1px,1px);box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn[aria-pressed="true"]{background:var(--banana)}
+.btn.mini{padding:.3em .7em;font-size:.8rem;box-shadow:2px 2px 0 var(--ink)}
+:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+
+.eyebrow{
+  font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-2);font-weight:700;
+}
+
+/* ============ hero ============ */
+.hero{
+  position:relative;
+  background:linear-gradient(180deg,var(--sky-1) 0%,var(--sky-2) 62%,#A9E0C6 100%);
+  border-bottom:var(--line);
+  overflow:hidden;
+}
+.hero-inner{
+  display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;
+  padding:52px 0 0;
+}
+.hero h1{
+  font-size:clamp(2.9rem,8vw,5.4rem);
+  text-transform:uppercase;
+  color:var(--banana);
+  text-shadow:
+    -3px 0 var(--ink),3px 0 var(--ink),0 -3px var(--ink),0 3px var(--ink),
+    -3px -3px var(--ink),3px -3px var(--ink),-3px 3px var(--ink),3px 3px var(--ink),
+    8px 9px 0 rgba(22,35,60,.28);
+  margin:.12em 0 .2em;
+}
+.hero h1 .l2{display:block;color:var(--paper)}
+.lede{font-size:1.06rem;max-width:46ch;font-weight:500}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.stats .chip{background:rgba(255,249,236,.9)}
+.stats .chip b{font-family:var(--mono);font-size:.95rem}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 40px}
+.hero-stage{position:relative;min-height:420px}
+.hero-stage canvas{width:100%;height:auto}
+.stage-note{
+  position:absolute;left:0;bottom:6px;
+  font-family:var(--mono);font-size:.7rem;color:var(--ink-2);
+}
+.hillcut{display:block;width:100%;height:auto;margin-bottom:-2px}
+
+/* ============ nav ============ */
+.nav{
+  position:sticky;top:0;z-index:40;
+  background:var(--paper);border-bottom:var(--line);
+}
+.nav-inner{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav a{
+  text-decoration:none;font-weight:700;font-size:.86rem;white-space:nowrap;
+  border:2px solid transparent;border-radius:999px;padding:.32em .8em;
+}
+.nav a:hover{border-color:var(--ink);background:var(--paper-2)}
+.nav a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.nav .brand{font-family:var(--display);text-transform:uppercase;font-weight:700;margin-right:6px;font-size:.9rem}
+
+/* ============ sections ============ */
+section{padding:56px 0 8px}
+.sec-head{margin-bottom:22px;max-width:62ch}
+.sec-head h2{
+  font-size:clamp(1.7rem,4.2vw,2.7rem);text-transform:uppercase;margin:.15em 0 .3em;
+}
+.sec-head p{margin:0;color:var(--ink-2);font-size:1rem}
+.rule{height:3px;background:var(--ink);border-radius:2px;margin:0 0 18px;opacity:.14}
+
+/* ============ briefing ============ */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.brief{padding:18px 18px 16px}
+.brief h3{font-size:1.05rem;text-transform:uppercase;margin-bottom:6px}
+.brief p{margin:0;font-size:.93rem;color:var(--ink-2)}
+.brief .tagdot{width:14px;height:14px;border:2px solid var(--ink);border-radius:4px;display:inline-block;margin-right:6px;vertical-align:-2px}
+
+/* ============ materials ============ */
+.mat-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.progress{
+  flex:1 1 220px;height:20px;border:2px solid var(--ink);border-radius:999px;
+  background:var(--paper-2);overflow:hidden;min-width:180px;
+}
+.progress span{display:block;height:100%;width:0;background:var(--grass);transition:width .25s ease}
+.mat-table{width:100%;border-collapse:separate;border-spacing:0}
+.mat-table th{
+  text-align:left;font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-2);padding:0 10px 8px;font-weight:700;
+}
+.mat-table td{padding:10px;border-top:2px solid rgba(22,35,60,.12);vertical-align:top}
+.mat-table tr:first-child td{border-top:none}
+.mat-row.done td{opacity:.45}
+.mat-row.done .mname{text-decoration:line-through}
+.swatch{width:22px;height:22px;border:2px solid var(--ink);border-radius:5px;flex:none}
+.mname{font-weight:700;display:flex;align-items:center;gap:9px}
+.msub{font-size:.82rem;color:var(--ink-2);display:block;margin-left:31px;font-weight:500}
+.qty{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.stacks{font-family:var(--mono);font-size:.78rem;color:var(--ink-2);display:block}
+.mat-table input[type=checkbox]{width:20px;height:20px;accent-color:var(--grass);cursor:pointer}
+.mat-note{font-size:.9rem;color:var(--ink-2);margin-top:14px}
+
+/* ============ build steps ============ */
+.build-layout{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:start}
+.stage{
+  position:sticky;top:78px;
+  background:linear-gradient(180deg,var(--sky-1),#DFF3E4);
+  border:var(--line);border-radius:var(--r);box-shadow:var(--pop);
+  padding:12px;
+}
+.stage canvas{width:100%;height:auto;border-radius:10px}
+.stage-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+.stage-read{font-family:var(--mono);font-size:.78rem;font-weight:700}
+.stage-read b{color:var(--grass-d)}
+.stage-tools{display:flex;gap:6px;flex-wrap:wrap}
+.slider{width:100%;margin:8px 0 0;accent-color:var(--berry)}
+
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{padding:18px 18px 16px;scroll-margin-top:96px;transition:box-shadow .15s ease,transform .15s ease}
+.step.on{box-shadow:6px 6px 0 var(--berry);transform:translate(-1px,-1px)}
+.step-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}
+.step-n{
+  font-family:var(--mono);font-weight:700;font-size:1rem;
+  min-width:38px;height:38px;border:2px solid var(--ink);border-radius:10px;
+  display:grid;place-items:center;background:var(--banana);flex:none;
+}
+.step h3{font-size:1.18rem;text-transform:uppercase}
+.step-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.step-meta .chip{font-size:.72rem;padding:.22em .6em;background:var(--paper-2)}
+.step ul{margin:10px 0 0;padding-left:20px}
+.step li{margin:5px 0}
+.watch{
+  margin-top:12px;padding:10px 12px;border-radius:12px;
+  background:var(--paper-2);border:2px dashed var(--ink);
+  font-size:.9rem;
+}
+.watch b{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em}
+
+/* ============ blueprint ============ */
+.bp{
+  background:var(--blueprint);color:#DCE9F7;border:var(--line);border-radius:var(--r);
+  box-shadow:var(--pop);padding:18px;
+}
+.bp-grid{display:grid;grid-template-columns:1fr 260px;gap:20px;align-items:start}
+.bp canvas{width:100%;height:auto;border-radius:10px;background:#0E1830}
+.bp h3{color:var(--paper);text-transform:uppercase;font-size:1rem;margin-bottom:8px}
+.bp-controls{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.bp .btn{background:#22345A;color:#EAF2FF;border-color:#6D86B5;box-shadow:3px 3px 0 #0A1224}
+.bp .btn:hover{background:#2C4370}
+.bp-y{font-family:var(--mono);font-weight:700;font-size:1.4rem;color:var(--banana);min-width:74px}
+.bp-jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.bp-jump .btn{font-size:.74rem;padding:.28em .66em}
+.legend{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.legend div{display:flex;align-items:center;gap:8px;font-size:.84rem}
+.legend .swatch{width:18px;height:18px;border-color:#0A1224}
+.legend .n{margin-left:auto;font-family:var(--mono);color:#9FB6D6}
+.bp-hint{font-size:.82rem;color:#9FB6D6;margin-top:12px}
+.bp-slider{width:100%;accent-color:var(--banana)}
+
+/* ============ interior ============ */
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.room{padding:18px}
+.room h3{font-size:1.05rem;text-transform:uppercase}
+.room .chip{margin-top:8px}
+.room ul{margin:10px 0 0;padding-left:18px;font-size:.94rem}
+.room li{margin:4px 0}
+.room li b{background:var(--banana);padding:0 .25em;border-radius:4px}
+
+/* ============ commands ============ */
+.cmd{padding:14px 16px;display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.cmd-main{min-width:0}
+.cmd code{
+  font-family:var(--mono);font-size:.86rem;font-weight:600;
+  display:block;word-break:break-all;background:var(--paper-2);
+  border:2px solid var(--ink);border-radius:10px;padding:8px 10px;margin-top:6px;
+}
+.cmd p{margin:0;font-size:.9rem;color:var(--ink-2)}
+.cmd h4{font-size:.98rem}
+.cmds{display:flex;flex-direction:column;gap:12px}
+
+/* ============ faq / checklist ============ */
+details.fix{padding:0;overflow:hidden;margin-bottom:10px}
+details.fix summary{
+  cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;
+  display:flex;gap:10px;align-items:center;font-family:var(--display);
+}
+details.fix summary::-webkit-details-marker{display:none}
+details.fix summary::after{content:"+";margin-left:auto;font-family:var(--mono);font-size:1.3rem}
+details.fix[open] summary::after{content:"–"}
+details.fix .fix-body{padding:0 16px 16px;font-size:.94rem;color:var(--ink-2)}
+.checklist{padding:18px;columns:2;column-gap:26px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;break-inside:avoid;font-size:.94rem;cursor:pointer}
+.checklist input{width:19px;height:19px;accent-color:var(--grass);flex:none;margin-top:2px}
+.checklist input:checked + span{text-decoration:line-through;opacity:.5}
+
+footer{
+  margin-top:56px;border-top:var(--line);background:var(--ink);color:#C9D8EE;
+  padding:28px 0;font-size:.86rem;
+}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+footer b{color:var(--banana)}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--paper);padding:.6em 1.1em;border-radius:999px;
+  font-weight:700;font-size:.9rem;opacity:0;pointer-events:none;transition:all .2s ease;z-index:80;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ responsive ============ */
+@media (max-width:1000px){
+  .hero-inner{grid-template-columns:1fr;padding-top:34px;gap:12px}
+  .hero-stage{min-height:320px;order:-1}
+  .build-layout{grid-template-columns:1fr}
+  .stage{position:sticky;top:64px;z-index:20}
+  .stage canvas{max-height:34vh;object-fit:contain;margin-inline:auto}
+  .bp-grid{grid-template-columns:1fr}
+  .grid-3,.grid-2{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .checklist{columns:1}
+  .mat-table thead{display:none}
+  .mat-table td.sub{display:none}
+  section{padding:40px 0 4px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition-duration:.01ms !important}
+}
+@media print{
+  .nav,.stage,.hero-cta,.btn{display:none}
+  .card{box-shadow:none}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <p class="eyebrow">Minecraft: Bedrock Edition &middot; 1.26.40 &middot; fan build</p>
+      <h1>Ooo<span class="l2">Treehouse</span></h1>
+      <p class="lede">The big-bellied tree house from Adventure Time, rebuilt block by block. Every layer is mapped, every block is counted, and the whole thing fits in one file you can keep open on a second screen.</p>
+      <div class="stats" id="heroStats"></div>
+      <div class="hero-cta">
+        <a class="btn" href="#materials">Start with the shopping list</a>
+        <a class="btn" href="#build">Jump to step 1</a>
+      </div>
+    </div>
+    <div class="hero-stage">
+      <canvas id="heroCanvas" width="600" height="780" aria-label="Isometric preview of the finished treehouse"></canvas>
+      <span class="stage-note" id="heroNote">rendered from the same block data as the blueprints</span>
+    </div>
+  </div>
+  <svg class="hillcut" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,44 C90,14 160,58 250,40 C340,22 400,52 500,42 C610,31 660,10 760,26 C860,42 900,58 1000,44 C1090,32 1140,50 1200,38 L1200,60 L0,60 Z" fill="#FFF9EC"/>
+  </svg>
+</header>
+
+<!-- ================= NAV ================= -->
+<nav class="nav" aria-label="Sections">
+  <div class="wrap nav-inner">
+    <span class="brand">Ooo Treehouse</span>
+    <a href="#brief">Before you start</a>
+    <a href="#materials">Materials</a>
+    <a href="#build">Build steps</a>
+    <a href="#blueprint">Layer maps</a>
+    <a href="#interior">Interior</a>
+    <a href="#light">Lighting</a>
+    <a href="#commands">Commands</a>
+    <a href="#fixes">Fixes</a>
+    <a href="#finish">Finish line</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= BRIEFING ================= -->
+<section id="brief">
+  <div class="sec-head">
+    <p class="eyebrow">Before you place a block</p>
+    <h2>What you're signing up for</h2>
+    <p>This is a big organic build with almost no straight lines. Read these three cards first — they save the most time.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card brief">
+      <h3><span class="tagdot" style="background:var(--grass)"></span>Pick the ground carefully</h3>
+      <p>You need a flat circle about 33&times;33 and 50 blocks of clear sky. Plains, meadow or the edge of a taiga all work. A lake or river on the north side is worth walking for — the front deck looks over it.</p>
+    </div>
+    <div class="card brief">
+      <h3><span class="tagdot" style="background:var(--banana)"></span>Survival or Creative</h3>
+      <p>Both work. In Creative, budget 2–3 hours. In Survival, budget 8–12 including gathering, and bring 2 stacks of scaffolding, a shears with Efficiency, and an axe you don't mind wearing out.</p>
+    </div>
+    <div class="card brief">
+      <h3><span class="tagdot" style="background:var(--gum)"></span>Build it in this order</h3>
+      <p>Roots, trunk, then the belly, then the canopy last. The leaves hide a lot of mistakes but they also block your view, so never place them before the shape underneath is finished.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MATERIALS ================= -->
+<section id="materials">
+  <div class="sec-head">
+    <p class="eyebrow">Shopping list</p>
+    <h2>Materials</h2>
+    <p>Counts are measured straight off the block model on this page, then rounded up with a 10% margin for mistakes and re-dos. Tick things off as you gather them.</p>
+  </div>
+  <div class="card" style="padding:18px">
+    <div class="mat-head">
+      <strong id="matSummary">Structural blocks</strong>
+      <div class="progress" aria-hidden="true"><span id="matBar"></span></div>
+      <button class="btn mini" id="matReset" type="button">Clear ticks</button>
+    </div>
+    <table class="mat-table">
+      <thead>
+        <tr><th style="width:34px"></th><th>Block</th><th>You need</th><th class="sub">Swap it for</th></tr>
+      </thead>
+      <tbody id="matBody"></tbody>
+    </table>
+    <p class="mat-note" id="matNote"></p>
+  </div>
+
+  <div class="card" style="padding:18px;margin-top:16px">
+    <h3 style="text-transform:uppercase;font-size:1.05rem;margin-bottom:10px">Fit-out and tools</h3>
+    <table class="mat-table">
+      <tbody id="matBody2"></tbody>
+    </table>
+  </div>
+
+  <div class="grid-3" style="margin-top:16px">
+    <div class="card brief">
+      <h3>Getting 4,000 leaves</h3>
+      <p>Shears drop leaf blocks whole — no Silk Touch needed. Efficiency V shears clear a canopy fast. Cheaper route: plant oak saplings in a 5&times;5 grid, bone-meal them, and shear the lot.</p>
+    </div>
+    <div class="card brief">
+      <h3>Stripping logs</h3>
+      <p>Any axe strips a placed log — long-press on Bedrock, right-click on PC. Stripping in place is faster than crafting, so build the trunk in plain logs and strip the patches afterwards.</p>
+    </div>
+    <div class="card brief">
+      <h3>Scaffolding beats dirt towers</h3>
+      <p>Scaffolding holds itself up to 6 blocks sideways from a support. Two stacks reaches the crown and you get it all back. Break the bottom block to drop the whole column.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BUILD ================= -->
+<section id="build">
+  <div class="sec-head">
+    <p class="eyebrow">Twelve steps, bottom to top</p>
+    <h2>Build steps</h2>
+    <p>The model on the right grows as you scroll. Tap any step to jump the preview to that height, or drag the slider to look around inside.</p>
+  </div>
+  <div class="build-layout">
+    <div class="steps" id="steps"></div>
+    <aside class="stage" id="stage">
+      <canvas id="stepCanvas" width="620" height="800" aria-label="Isometric build preview"></canvas>
+      <input class="slider" type="range" id="stepSlider" min="0" max="49" value="49" aria-label="Build height">
+      <div class="stage-bar">
+        <span class="stage-read">Y0 → <b id="stageY">49</b> &middot; <span id="stageCount">0</span> blocks</span>
+        <span class="stage-tools">
+          <button class="btn mini" id="rotBtn" type="button" title="Rotate the view">Rotate</button>
+          <button class="btn mini" id="leafBtn" type="button" aria-pressed="false">Hide leaves</button>
+          <button class="btn mini" id="cutBtn" type="button" aria-pressed="false">Cutaway</button>
+        </span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= BLUEPRINT ================= -->
+<section id="blueprint">
+  <div class="sec-head">
+    <p class="eyebrow">The part that actually keeps circles round</p>
+    <h2>Layer maps</h2>
+    <p>Top-down plan of every single layer. The faint outline behind each map is the layer below, so you always know where to stand. North is up; the front deck and door face north.</p>
+  </div>
+  <div class="bp">
+    <div class="bp-grid">
+      <div>
+        <canvas id="bpCanvas" width="760" height="760" aria-label="Top-down layer map"></canvas>
+        <input class="bp-slider" type="range" id="bpSlider" min="0" max="48" value="18" aria-label="Layer height Y">
+        <div class="bp-controls">
+          <button class="btn mini" id="bpDown" type="button" aria-label="Layer down">◀</button>
+          <span class="bp-y">Y = <span id="bpY">18</span></span>
+          <button class="btn mini" id="bpUp" type="button" aria-label="Layer up">▶</button>
+          <span class="bp-hint" style="margin:0">Arrow keys work too</span>
+        </div>
+        <div class="bp-jump" id="bpJump"></div>
+      </div>
+      <div>
+        <h3 id="bpTitle">Main room floor</h3>
+        <p class="bp-hint" style="margin-top:0" id="bpDesc"></p>
+        <div class="legend" id="bpLegend"></div>
+        <p class="bp-hint">Each square is one block. The gold cross marks the centre column — stand there and count outwards. Perfect circles are impossible in Minecraft, so trust the map over your eyes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INTERIOR ================= -->
+<section id="interior">
+  <div class="sec-head">
+    <p class="eyebrow">The bit people actually stand in</p>
+    <h2>Interior fit-out</h2>
+    <p>Five floors, bottom to top. Highlighted blocks are the ones doing the heavy lifting — everything else is decoration you can swap freely.</p>
+  </div>
+  <div class="grid-2" id="rooms"></div>
+</section>
+
+<!-- ================= LIGHTING ================= -->
+<section id="light">
+  <div class="sec-head">
+    <p class="eyebrow">Nobody wants a creeper in the loft</p>
+    <h2>Lighting and mob-proofing</h2>
+    <p>Hostile mobs only spawn on blocks at light level 0, so you don't need it bright — you need it non-zero, everywhere, including the outside decks and the roots.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card brief">
+      <h3>Hang your lanterns</h3>
+      <p>Place a trapdoor or fence on the ceiling, then a lantern under it. In the trunk stairwell one lantern every four layers is enough, and it reads like a proper lit stairwell rather than a runway.</p>
+    </div>
+    <div class="card brief">
+      <h3>Hide the ugly light</h3>
+      <p>A sea lantern or glowstone under a carpet still lights the room and disappears completely. Use it under the main room rug and the loft floor where hanging lanterns would be in the way.</p>
+    </div>
+    <div class="card brief">
+      <h3>Roots and decks count</h3>
+      <p>The treasure room, the front deck and the sundeck are all valid spawn surfaces. Glow lichen on root walls, candles on deck rails, and a lantern at the top and bottom of the ladder covers it.</p>
+    </div>
+    <div class="card brief">
+      <h3>Creative shortcut</h3>
+      <p>The light block is an invisible full-brightness block you can place anywhere. Give yourself a stack with the command below and sprinkle them through the canopy for a glowing tree at night.</p>
+    </div>
+    <div class="card brief">
+      <h3>Campfire under the tree</h3>
+      <p>A campfire in the root clearing throws warm light and smoke up through the branches. Put a hay bale under it and the smoke column doubles in height — visible from a long way off.</p>
+    </div>
+    <div class="card brief">
+      <h3>Check your work at night</h3>
+      <p>Set the time to midnight and walk every floor. Anywhere you can't see your own feet is somewhere a zombie can appear. Fix those spots before you decorate.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMMANDS ================= -->
+<section id="commands">
+  <div class="sec-head">
+    <p class="eyebrow">Bedrock syntax, tested on 1.26</p>
+    <h2>Commands worth knowing</h2>
+    <p>Turning cheats on disables achievements in that Bedrock world, so copy the world first if you care about them. Stand on the centre block before running anything that uses <code style="font-family:var(--mono)">~</code>.</p>
+  </div>
+  <div class="cmds" id="cmds"></div>
+</section>
+
+<!-- ================= FIXES ================= -->
+<section id="fixes">
+  <div class="sec-head">
+    <p class="eyebrow">It happens to everyone</p>
+    <h2>When it looks wrong</h2>
+    <p>Nine problems that come up on every organic build, and what to do instead of tearing it down.</p>
+  </div>
+  <div id="fixList"></div>
+</section>
+
+<!-- ================= FINISH ================= -->
+<section id="finish">
+  <div class="sec-head">
+    <p class="eyebrow">Last pass</p>
+    <h2>Finish line</h2>
+    <p>Walk the build once with this list open. Ten minutes here is the difference between "nice tree" and "wait, you built that?"</p>
+  </div>
+  <div class="card checklist" id="finishList"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <b>Ooo Treehouse</b> — an unofficial fan build guide.<br>
+      Adventure Time is a trademark of Cartoon Network. Minecraft is a trademark of Mojang Studios. Not affiliated with either.
+    </div>
+    <div style="text-align:right">
+      Built for <b>Bedrock Edition 1.26.40</b><br>
+      Save this file — it works with no internet.
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   1. THE BLOCK MODEL
+   Everything on this page — the preview, the layer maps and the
+   material counts — is generated from this one model.
+   ============================================================ */
+const R = 16, H = 50;
+const T = { AIR:0, LOG:1, STRIP:2, ROOT:3, MOSS:4, PLANK:5, DECK:6, GLASS:7, LEAF:8, FENCE:9, LADDER:10 };
+
+const TYPES = {
+  1:{key:'log',    name:'Spruce log',            col:'#6C4A2B', sub:'Dark oak log for a moodier bark'},
+  2:{key:'strip',  name:'Stripped spruce log',   col:'#B07A45', sub:'Stripped oak for a lighter, cartoonier trunk'},
+  3:{key:'root',   name:'Mangrove roots',        col:'#5A452C', sub:'Dark oak log, or muddy mangrove roots'},
+  4:{key:'moss',   name:'Moss block',            col:'#5C7A35', sub:'Green concrete powder if you have no moss'},
+  5:{key:'plank',  name:'Oak planks',            col:'#C79A5B', sub:'Birch planks for a brighter interior'},
+  6:{key:'deck',   name:'Spruce planks',         col:'#8B6A3E', sub:'Any plank — decks read better a shade darker'},
+  7:{key:'glass',  name:'Glass',                 col:'#9FE3F2', sub:'Light blue stained glass (it tints the light)'},
+  8:{key:'leaf',   name:'Oak leaves',            col:'#4F9B3E', sub:'Azalea leaves for pink flecks, jungle for deeper green'},
+  9:{key:'fence',  name:'Oak fence',             col:'#A5793F', sub:'Spruce fence to match the deck'},
+  10:{key:'ladder',name:'Ladder',                col:'#C8A063', sub:'Vines work but you climb slower'}
+};
+
+const M = new Map();
+const key = (x,y,z) => x + ',' + y + ',' + z;
+function set(x,y,z,b){
+  if (Math.abs(x) > R || Math.abs(z) > R || y < 0 || y >= H) return;
+  if (!b) M.delete(key(x,y,z)); else M.set(key(x,y,z), b);
+}
+function get(x,y,z){ return M.get(key(x,y,z)) || 0; }
+function rnd(x,y,z){
+  let h = x*374761393 + y*668265263 + z*2147483647;
+  h = (h ^ (h >> 13)) * 1274126177;
+  return ((h ^ (h >> 16)) >>> 0) / 4294967295;
+}
+const prof = y => {
+  if (y <= 4) return 6.6 - y * 0.25;
+  if (y <= 15) return 5.5 - (y - 4) * 0.05;
+  if (y <= 31){ const t = (y - 15) / 16; return 4.95 + 5.35 * Math.sin(Math.PI * t); }
+  return 4.8;
+};
+const wob = (t,y) => 0.45 * Math.sin(3*t + y*0.13) + 0.30 * Math.sin(5*t - y*0.07);
+const flare = (t,y) => y > 4 ? 0 : 5.2 * Math.pow((4-y)/4, 2) * Math.pow(Math.max(0, Math.sin(5*t + 0.4)), 0.6);
+
+(function buildModel(){
+  // trunk + belly shell
+  for (let y = 0; y < 34; y++){
+    const b = prof(y);
+    for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++){
+      const d = Math.hypot(x,z), t = Math.atan2(z,x);
+      if (d <= b + wob(t,y) + flare(t,y))
+        set(x,y,z, y <= 4 ? (rnd(x,y,z) < 0.18 ? T.MOSS : T.ROOT)
+                          : (rnd(x,y,z) < 0.14 ? T.STRIP : T.LOG));
+    }
+  }
+  // hollow it out
+  for (let y = 1; y <= 32; y++){
+    const b = prof(y), ins = y <= 4 ? (b - 3.8) : 1.6;
+    for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++){
+      const d = Math.hypot(x,z), t = Math.atan2(z,x);
+      if (d <= b + wob(t,y) - ins) set(x,y,z,0);
+    }
+  }
+  // ladder post + ladder
+  for (let y = 0; y <= 18; y++) set(0,y,-14,T.LOG);
+  for (let y = 1; y <= 17; y++) set(0,y,-13,T.LADDER);
+  // front deck
+  for (let x = -4; x <= 4; x++) for (let z = -13; z <= -6; z++)
+    if (Math.hypot(x*0.8, (z+10)*0.62) <= 4.4 && !get(x,18,z)) set(x,18,z,T.DECK);
+  // floors
+  for (const fy of [5,12,18,26,33]){
+    const b = prof(fy);
+    for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++){
+      const d = Math.hypot(x,z), t = Math.atan2(z,x);
+      if (d <= b + wob(t,fy) - 1.4) set(x,fy,z, fy === 33 ? T.DECK : T.PLANK);
+    }
+  }
+  // stair shaft
+  for (const fy of [12,18,26]) for (let x = 1; x <= 3; x++) for (let z = -3; z <= -1; z++) set(x,fy,z,0);
+  // round windows
+  for (let y = 19; y <= 27; y++) for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++){
+    const b = get(x,y,z);
+    if (b !== T.LOG && b !== T.STRIP) continue;
+    const dy = y - 23;
+    if ((Math.abs(z) > Math.abs(x) && Math.hypot(x,dy) <= 3.2) ||
+        (Math.abs(x) >= Math.abs(z) && Math.hypot(z,dy) <= 3.2)) set(x,y,z,T.GLASS);
+  }
+  // front door onto the deck
+  for (let x = -1; x <= 1; x++) for (let y = 19; y <= 20; y++)
+    for (let z = -9; z <= -1; z++){
+      const b = get(x,y,z);
+      if (b === T.LOG || b === T.STRIP || b === T.GLASS) set(x,y,z,0);
+    }
+  // root-level door
+  for (let x = -1; x <= 1; x++) for (let y = 1; y <= 3; y++)
+    for (let z = -10; z <= -1; z++){
+      const b = get(x,y,z);
+      if (b === T.ROOT || b === T.MOSS) set(x,y,z,0);
+      else if (!b && z > -7) break;
+    }
+  // deck railing, with a gap where the ladder arrives
+  for (let x = -6; x <= 6; x++) for (let z = -14; z <= -5; z++){
+    if (get(x,18,z) !== T.DECK) continue;
+    const edge = !get(x+1,18,z) || !get(x-1,18,z) || !get(x,18,z+1) || !get(x,18,z-1);
+    if (edge && !(x === 0 && z <= -12)) set(x,19,z,T.FENCE);
+  }
+  // the swing branch
+  let bx = 5, by = 28;
+  for (let i = 0; i < 7; i++){
+    bx++; by++;
+    for (let dx = 0; dx <= 1; dx++) for (let dz = -1; dz <= 0; dz++) set(bx+dx, by, 1+dz, T.LOG);
+  }
+  // canopy
+  const blobs = [[0,39,0,9.2],[7,36,4,5.8],[-7,37,-4,6.0],[3,43,-4,5.0],[-4,42,4,4.8],[0,45,0,3.6],[12,36,1,4.6],[-2,34,-8,4.2]];
+  for (const [cx,cy,cz,cr] of blobs)
+    for (let x = Math.floor(cx-cr); x <= cx+cr; x++)
+      for (let y = Math.floor(cy-cr); y <= cy+cr; y++)
+        for (let z = Math.floor(cz-cr); z <= cz+cr; z++){
+          const d = Math.hypot(x-cx, (y-cy)*1.12, z-cz);
+          if (d <= cr + 0.5*Math.sin(x*0.9) + 0.4*Math.cos(z*0.8) && !get(x,y,z)) set(x,y,z,T.LEAF);
+        }
+  // clear headroom over the sundeck
+  for (let y = 34; y <= 37; y++) for (let x = -8; x <= 8; x++) for (let z = -8; z <= 8; z++)
+    if (get(x,y,z) === T.LEAF && Math.hypot(x,z) <= 6.5 - (y-34)*0.9) set(x,y,z,0);
+})();
+
+/* ---- flatten to a typed list, once ---- */
+const BLOCKS = [];
+let MAXY = 0, MINX = 99, MAXX = -99, MINZ = 99, MAXZ = -99;
+for (const [k,v] of M){
+  const p = k.split(',');
+  const x = +p[0], y = +p[1], z = +p[2];
+  BLOCKS.push({x,y,z,t:v});
+  if (y > MAXY) MAXY = y;
+  if (x < MINX) MINX = x; if (x > MAXX) MAXX = x;
+  if (z < MINZ) MINZ = z; if (z > MAXZ) MAXZ = z;
+}
+const TOTAL = BLOCKS.length;
+const HEIGHT = MAXY + 1;
+const FOOT = (MAXX - MINX + 1) + '\u00d7' + (MAXZ - MINZ + 1);
+
+const COUNTS = {};
+for (const b of BLOCKS) COUNTS[b.t] = (COUNTS[b.t] || 0) + 1;
+function countRange(y0, y1){
+  let n = 0;
+  for (const b of BLOCKS) if (b.y >= y0 && b.y <= y1) n++;
+  return n;
+}
+function countUpTo(y){
+  let n = 0;
+  for (const b of BLOCKS) if (b.y <= y) n++;
+  return n;
+}
+
+/* ============================================================
+   2. HELPERS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const fmt = n => n.toLocaleString('en-US');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function stacks(n){
+  const s = Math.floor(n / 64), r = n % 64;
+  if (s === 0) return r + ' loose';
+  return s + ' stack' + (s === 1 ? '' : 's') + (r ? ' + ' + r : '');
+}
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1), 16);
+  const cl = v => Math.max(0, Math.min(255, Math.round(v)));
+  const r = cl(((n >> 16) & 255) * amt), g = cl(((n >> 8) & 255) * amt), b = cl((n & 255) * amt);
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+let toastTimer;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+}
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem('ooo:' + k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem('ooo:' + k, JSON.stringify(v)); } catch(e){} }
+};
+
+/* ============================================================
+   3. ISOMETRIC RENDERER
+   ============================================================ */
+function rotate(x, z, r){
+  if (r === 1) return [z, -x];
+  if (r === 2) return [-x, -z];
+  if (r === 3) return [-z, x];
+  return [x, z];
+}
+const viewCache = {};
+function viewFor(rot){
+  if (viewCache[rot]) return viewCache[rot];
+  const map = new Map();
+  const list = [];
+  for (const b of BLOCKS){
+    const [x,z] = rotate(b.x, b.z, rot);
+    map.set(key(x, b.y, z), b.t);
+    list.push({x, y:b.y, z, t:b.t});
+  }
+  const g = (x,y,z) => map.get(key(x,y,z)) || 0;
+  const vis = [];
+  for (const b of list){
+    const nx = g(b.x+1, b.y, b.z), nz = g(b.x, b.y, b.z+1), ny = g(b.x, b.y+1, b.z);
+    const solid = v => v && v !== T.LEAF;
+    const hidden = b.t === T.LEAF
+      ? (nx && nz && ny)
+      : (solid(nx) && solid(nz) && solid(ny));
+    if (!hidden) vis.push(b);
+  }
+  vis.sort((a,b) => (a.x + a.z + a.y) - (b.x + b.z + b.y));
+  viewCache[rot] = vis;
+  return vis;
+}
+
+const FACE_TOP = 1.28, FACE_L = 1.0, FACE_R = 0.74;
+
+function drawIso(canvas, opts){
+  const o = Object.assign({rot:0, yCut:HEIGHT, leaves:true, cutaway:false, pad:14}, opts);
+  const vis = viewFor(o.rot);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const cw = Math.max(240, rect.width || canvas.width);
+  const ch = cw * (canvas.height / canvas.width);
+  canvas.width = Math.round(cw * dpr);
+  canvas.height = Math.round(ch * dpr);
+  canvas.style.height = ch + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+
+  // fit: use full model bounds so the view never jumps while building
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  const probe = s => {
+    minX = 1e9; maxX = -1e9; minY = 1e9; maxY = -1e9;
+    for (const b of vis){
+      const X = (b.x - b.z) * s, Y = (b.x + b.z) * s * 0.5 - b.y * s;
+      if (X - s < minX) minX = X - s;
+      if (X + s > maxX) maxX = X + s;
+      if (Y - s < minY) minY = Y - s;
+      if (Y + s * 1.5 > maxY) maxY = Y + s * 1.5;
+    }
+  };
+  probe(10);
+  const sw = (maxX - minX) / 10, sh = (maxY - minY) / 10;
+  const s = Math.min((cw - o.pad*2) / sw, (ch - o.pad*2) / sh);
+  probe(s);
+  const ox = (cw - (maxX - minX)) / 2 - minX;
+  const oy = (ch - (maxY - minY)) / 2 - minY;
+
+  const buckets = new Map();
+  const push = (col, pts) => {
+    let p = buckets.get(col);
+    if (!p){ p = new Path2D(); buckets.set(col, p); }
+    p.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) p.lineTo(pts[i], pts[i+1]);
+    p.closePath();
+  };
+  const P = (x,y,z) => [ (x - z) * s + ox, (x + z) * s * 0.5 - y * s + oy ];
+
+  for (const b of vis){
+    if (b.y > o.yCut) continue;
+    if (!o.leaves && b.t === T.LEAF) continue;
+    if (o.cutaway && b.x > 0 && b.z > 0 && b.y < 34 && b.t !== T.LEAF) continue;
+    const base = TYPES[b.t].col;
+    const j = 1 + (rnd(b.x, b.y, b.z) - 0.5) * (b.t === T.LEAF ? 0.16 : 0.09);
+    const x = b.x, y = b.y, z = b.z;
+    const a = P(x, y+1, z), c = P(x+1, y+1, z), d = P(x+1, y+1, z+1), e = P(x, y+1, z+1);
+    push(shade(base, FACE_TOP * j), [a[0],a[1], c[0],c[1], d[0],d[1], e[0],e[1]]);
+    const f = P(x+1, y, z), g2 = P(x+1, y, z+1);
+    push(shade(base, FACE_L * j), [c[0],c[1], f[0],f[1], g2[0],g2[1], d[0],d[1]]);
+    const h = P(x, y, z+1);
+    push(shade(base, FACE_R * j), [e[0],e[1], d[0],d[1], g2[0],g2[1], h[0],h[1]]);
+  }
+  ctx.lineWidth = s > 7 ? 1 : 0;
+  ctx.strokeStyle = 'rgba(18,30,52,.22)';
+  for (const [col, path] of buckets){
+    ctx.fillStyle = col;
+    ctx.fill(path);
+    if (ctx.lineWidth) ctx.stroke(path);
+  }
+}
+
+/* ---- hero ---- */
+const heroCv = $('#heroCanvas');
+let heroCut = REDUCED ? HEIGHT : 0;
+const HERO_ROT = 3;
+function heroFrame(){
+  drawIso(heroCv, {rot:HERO_ROT, yCut:heroCut});
+  if (heroCut < HEIGHT){
+    heroCut += Math.max(1, Math.round((HEIGHT - heroCut) * 0.06));
+    requestAnimationFrame(heroFrame);
+  }
+}
+
+/* ---- step stage ---- */
+const stepCv = $('#stepCanvas');
+const stageState = {rot:3, yCut:HEIGHT, leaves:true, cutaway:false};
+let stageQueued = false;
+function paintStage(){
+  if (stageQueued) return;
+  stageQueued = true;
+  requestAnimationFrame(() => {
+    stageQueued = false;
+    drawIso(stepCv, stageState);
+    $('#stageY').textContent = stageState.yCut;
+    $('#stageCount').textContent = fmt(countUpTo(stageState.yCut));
+  });
+}
+
+/* ============================================================
+   4. CONTENT
+   ============================================================ */
+const STEPS = [
+  { t:'Scout and clear the site', y:[0,0], time:'20 min',
+    b:['Find flat ground with 50 blocks of open sky. Meadow, plains or the shore of a lake all work — the front of the house faces north, so a view that way is a bonus.',
+       'Clear a 33&times;33 circle down to one flat level and stand in the middle. That block is your centre for the whole build; mark it with gold or a torch so you can always find it again.',
+       'Sleep first. This build takes long enough that a mid-build night without a bed is a real risk.'],
+    w:'Do not skip flattening. A one-block bump under the roots throws every circle out and you will not notice until Y8.' },
+
+  { t:'Spread the roots', y:[0,4], time:'45 min',
+    b:['Layers Y0 to Y4 are the root mass — a circle about 13 across at the ground, with five thick legs pushing the widest points out to roughly 21.',
+       'Use mangrove roots as the main block and speckle in moss blocks, about one in five, at random. That speckle is what makes it read as organic instead of a brown pancake.',
+       'Roots should taper: widest at Y0, tucked in by Y4 where the trunk proper starts.',
+       'Leave the north side open for now — the entrance to the treasure room goes there.'],
+    w:'Do not make the legs even. Five roots at uneven angles look natural; four at 90&deg; look like a table.' },
+
+  { t:'Hollow the treasure room', y:[1,4], time:'20 min', n:0,
+    b:['Carve out a rough circle 8 across inside the roots, from Y1 up to Y4. That leaves a root wall roughly 2 thick all the way round — never less than 1.',
+       'Punch a 3&times;3 doorway on the north face at Y1 to Y3 and tunnel straight in.',
+       'Floor it with oak planks and leave the ceiling as raw root — the texture overhead sells the underground feel.'],
+    w:'Keep the ceiling at Y5, which is also the trunk floor. One floor doing two jobs saves you a metre of height.' },
+
+  { t:'Raise the trunk', y:[5,15], time:'1 hr',
+    b:['Stack the circle from Y5 to Y15, shrinking by a hair each layer — it starts about 11 wide and ends about 10.',
+       'Walls are 2 blocks thick. Spruce log for the body, stripped spruce sprinkled roughly one in seven for bark variation.',
+       'Wind an oak staircase up the inside wall as you go: one stair block per layer, moving one step around the circle each time. Building it while the trunk is short is much easier than retro-fitting it.',
+       'Drop a plank landing at Y12 with a 3&times;3 hole for the stairs to pass through.'],
+    w:'Check the trunk from third person every three layers. Wobble that you cannot see up close is glaring from 30 blocks away.' },
+
+  { t:'Ladder post and front deck', y:[0,19], time:'40 min', n:154,
+    b:['Run a single log column from the ground up to Y18, 14 blocks north of centre. Ladders need something solid behind them.',
+       'Ladder up the south face of that post from Y1 to Y17.',
+       'At Y18, lay a spruce plank deck as a rough oval from the post back to the trunk, about 9 wide at its widest.',
+       'Fence the deck edge at Y19, but leave a one-block gap at the far north end where the ladder arrives.'],
+    w:'Stand on the deck before you fence it. If it feels cramped, add a ring now — widening a deck later means re-cutting the railing.' },
+
+  { t:'Flare the belly', y:[16,22], time:'1 hr 15',
+    b:['This is the shape everyone recognises: the trunk swells out from about 10 wide at Y16 to 21 wide at Y23.',
+       'Grow it by 1 to 2 blocks of radius per layer, and let the growth be slightly uneven so the belly looks inflated rather than machined.',
+       'Lay the main room floor at Y18 in oak planks, with the stair hole carried through in the same spot as Y12.',
+       'The doorway from the deck goes in the north wall at Y19 and Y20 — two high, three wide.'],
+    w:'Every overhanging layer is easier from the inside. Stand in the room and place the ring outward, not from scaffolding hanging in the air.' },
+
+  { t:'Cut the round windows', y:[19,27], time:'30 min', n:237,
+    b:['Four round windows, one on each side, centred at Y23 and about 7 blocks across.',
+       'Knock out the wall in a circle, then fill it with glass. Doing it in that order means you can see the shape before you commit.',
+       'Keep all four the same size and the same height. This is the one place on the build where symmetry helps.',
+       'Trim the window edge with stripped logs if you want them to pop — an optional extra ring of about 80 blocks.'],
+    w:'Plain glass keeps the interior bright. Stained glass looks great from outside but tints every torch inside the same colour.' },
+
+  { t:'Close the crown', y:[23,32], time:'1 hr',
+    b:['Bring the belly back in from 21 wide at Y23 to about 10 wide at Y31 — the mirror of the flare, but pull it in slightly faster so the top looks heavier than the bottom.',
+       'Loft floor goes in at Y26, oak planks, stair hole in the usual spot.',
+       'Cap the crown at Y33 with a spruce plank deck. That is the sundeck.',
+       'Run the swing branch out from the east wall at Y31: a 2&times;2 log arm, seven blocks out, rising two as it goes.'],
+    w:'Do not close the roof completely until the interior is furnished. Hauling furniture up a spiral staircase is miserable.' },
+
+  { t:'Fence the sundeck', y:[33,33], time:'20 min', n:0,
+    b:['Fence the whole Y33 rim, then add a lantern on a post at each of the four compass points.',
+       'Leave a gap on the east rim above the branch — that is where the swing rope drops.',
+       'Two trapdoors and a barrel make a serviceable table. A campfire up here is safe as long as nothing flammable touches it.'],
+    w:'Anything flat and outdoors is a spawn surface. Light the deck properly or you will meet a skeleton at sunrise.' },
+
+  { t:'Grow the canopy', y:[34,48], time:'1 hr 30',
+    b:['Six or seven leaf blobs, not one dome. Centres roughly at Y36, Y39, Y42 and Y45, offset from each other so the silhouette is lumpy.',
+       'Build each blob as a rough sphere, then knock 20 or 30 blocks off the underside at random. Ragged undersides are what makes a canopy look like a tree.',
+       'Keep a clearing about 12 across directly over the sundeck so the sky is visible from up there.',
+       'Anchor a leaf blob on the end of the swing branch so it does not float unsupported.'],
+    w:'Player-placed leaves do not decay on Bedrock, so nothing will vanish overnight — but floating clumps still look wrong. Connect every blob to a log.' },
+
+  { t:'Fit out the inside', y:[0,48], time:'1 hr 30',
+    b:['Work top down: sundeck, loft, main room, stairwell, treasure room. Gravity is on your side.',
+       'The main room is the showpiece — sofa, rug, a wall of bookshelves and a kitchen corner. Full recipes are in the interior section below.',
+       'Leave the stair shaft clear. It is tempting to tuck storage into it and then you cannot get a boat up.'],
+    w:'Furniture reads best against the round wall, not floating in the middle. Push everything to the edges and leave the centre open.' },
+
+  { t:'Light it and walk it', y:[0,48], time:'40 min',
+    b:['Set the time to midnight and walk every floor, the deck, the roots and the canopy clearing.',
+       'Any surface at light level 0 is a mob spawn. Lanterns, candles, glow lichen and a sea lantern hidden under the rug will cover the whole build.',
+       'Last look: stand 60 blocks north at ground level and look at the silhouette. That is the view people will remember.'],
+    w:'If the tree reads as a lollipop, the canopy is too round. Take 50 leaves off one side and add 30 to another.' }
+];
+
+const stepsEl = $('#steps');
+STEPS.forEach((s, i) => {
+  const n = (s.n !== undefined) ? s.n : countRange(s.y[0], s.y[1]);
+  const isRange = n > 0 && !(s.y[0] === 0 && s.y[1] === 48);
+  const el = document.createElement('article');
+  el.className = 'card step';
+  el.dataset.cut = s.y[1] === 0 ? 0 : s.y[1];
+  el.dataset.i = i;
+  el.innerHTML =
+    '<div class="step-top"><div class="step-n">' + String(i+1).padStart(2,'0') + '</div>' +
+    '<div><h3>' + s.t + '</h3><div class="step-meta">' +
+      '<span class="chip">' + (s.y[0] === 0 && s.y[1] === 48 ? 'whole build' : (s.y[1] > s.y[0] ? 'Y' + s.y[0] + '–Y' + s.y[1] : 'Y' + s.y[0])) + '</span>' +
+      '<span class="chip">' + s.time + '</span>' +
+      (isRange ? '<span class="chip">~' + fmt(n) + ' blocks</span>' : '') +
+    '</div></div></div>' +
+    '<ul>' + s.b.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+    '<div class="watch"><b>Watch out</b> — ' + s.w + '</div>';
+  el.addEventListener('click', () => setStep(i, true));
+  stepsEl.appendChild(el);
+});
+
+function setStep(i, scrollStage){
+  $$('.step').forEach(e => e.classList.toggle('on', +e.dataset.i === i));
+  const cut = +$$('.step')[i].dataset.cut || 0;
+  stageState.yCut = Math.max(cut, 1);
+  $('#stepSlider').value = stageState.yCut;
+  paintStage();
+}
+
+const stepObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) setStep(+e.target.dataset.i);
+  });
+}, {rootMargin:'-45% 0px -45% 0px'});
+$$('.step').forEach(e => stepObserver.observe(e));
+
+$('#stepSlider').max = HEIGHT;
+$('#stepSlider').addEventListener('input', e => {
+  stageState.yCut = +e.target.value;
+  paintStage();
+});
+$('#rotBtn').addEventListener('click', () => {
+  stageState.rot = (stageState.rot + 1) % 4;
+  paintStage();
+  toast('Quarter turn ' + (((stageState.rot - 3 + 4) % 4) + 1) + ' of 4');
+});
+$('#leafBtn').addEventListener('click', e => {
+  stageState.leaves = !stageState.leaves;
+  e.currentTarget.setAttribute('aria-pressed', String(!stageState.leaves));
+  e.currentTarget.textContent = stageState.leaves ? 'Hide leaves' : 'Show leaves';
+  paintStage();
+});
+$('#cutBtn').addEventListener('click', e => {
+  stageState.cutaway = !stageState.cutaway;
+  e.currentTarget.setAttribute('aria-pressed', String(stageState.cutaway));
+  paintStage();
+});
+
+/* ============================================================
+   5. MATERIALS
+   ============================================================ */
+const MAT_ORDER = [8,1,2,3,4,5,6,7,9,10];
+const matBody = $('#matBody');
+let structuralTotal = 0;
+MAT_ORDER.forEach(t => {
+  const raw = COUNTS[t] || 0;
+  if (!raw) return;
+  const need = Math.ceil(raw * 1.1 / 8) * 8;
+  structuralTotal += need;
+  const info = TYPES[t];
+  const tr = document.createElement('tr');
+  tr.className = 'mat-row';
+  tr.dataset.k = info.key;
+  tr.innerHTML =
+    '<td><input type="checkbox" aria-label="Gathered ' + info.name + '"></td>' +
+    '<td><span class="mname"><span class="swatch" style="background:' + info.col + '"></span>' + info.name + '</span>' +
+      '<span class="msub">measured: ' + fmt(raw) + ' placed</span></td>' +
+    '<td class="qty">' + fmt(need) + '<span class="stacks">' + stacks(need) + '</span></td>' +
+    '<td class="sub" style="font-size:.85rem;color:var(--ink-2)">' + info.sub + '</td>';
+  matBody.appendChild(tr);
+});
+
+const FITOUT = [
+  ['Oak stairs','~120','Spiral staircase up the trunk, plus the sofa'],
+  ['Oak trapdoor','32','Sofa arms, lantern mounts, cupboard fronts'],
+  ['Lantern','40','One every four layers in the stairwell, four on the sundeck'],
+  ['Candle','24','Rails, tables and dark corners'],
+  ['Glow lichen','32','Root walls — free light with no fittings'],
+  ['Sea lantern','6','Hidden under carpets in the main room and loft'],
+  ['Chest / barrel','20','Treasure room and kitchen storage'],
+  ['Bookshelf','26','Main room feature wall'],
+  ['Wool and carpet','3 stacks','Rugs, sofa cushions, beds'],
+  ['Chain','6','Swing rope and hanging lanterns'],
+  ['Item frame','12','Weapon wall and treasure room display'],
+  ['Scaffolding','128','Reusable — you get almost all of it back'],
+  ['Shears','2','Efficiency V if you can manage it'],
+  ['Axe','2','For felling and for stripping logs in place']
+];
+const matBody2 = $('#matBody2');
+FITOUT.forEach(([n,q,d]) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td style="width:34px"><input type="checkbox" aria-label="Gathered ' + n + '"></td>' +
+    '<td><span class="mname">' + n + '</span><span class="msub" style="margin-left:0">' + d + '</span></td>' +
+    '<td class="qty">' + q + '</td>';
+  tr.className = 'mat-row';
+  tr.dataset.k = 'f_' + n;
+  matBody2.appendChild(tr);
+});
+
+const allMatRows = $$('.mat-row');
+function syncMats(){
+  const saved = store.get('mats') || {};
+  let done = 0;
+  allMatRows.forEach(r => {
+    const cb = r.querySelector('input');
+    cb.checked = !!saved[r.dataset.k];
+    r.classList.toggle('done', cb.checked);
+    if (cb.checked) done++;
+  });
+  $('#matBar').style.width = (done / allMatRows.length * 100) + '%';
+}
+allMatRows.forEach(r => {
+  r.querySelector('input').addEventListener('change', e => {
+    const saved = store.get('mats') || {};
+    saved[r.dataset.k] = e.target.checked;
+    store.set('mats', saved);
+    syncMats();
+  });
+});
+$('#matReset').addEventListener('click', () => { store.set('mats', {}); syncMats(); toast('Ticks cleared'); });
+syncMats();
+
+$('#matSummary').textContent = 'Structural blocks — ' + fmt(structuralTotal) + ' to gather';
+$('#matNote').innerHTML = 'Measured total is <b>' + fmt(TOTAL) + '</b> placed blocks. Leaves are more than half of that, ' +
+  'so if you are short on time build the trunk in survival and bone-meal the canopy. ' +
+  'Nothing here needs a rare material — the whole build is wood, glass and glow.';
+
+$('#heroStats').innerHTML = [
+  ['blocks', fmt(TOTAL)],
+  ['tall', HEIGHT + ' blocks'],
+  ['footprint', FOOT],
+  ['floors', '5'],
+  ['build time', '6–8 hrs']
+].map(([k,v]) => '<span class="chip"><b>' + v + '</b> ' + k + '</span>').join('');
+
+/* ============================================================
+   6. LAYER BLUEPRINT
+   ============================================================ */
+const LAYER_INFO = {
+  0:['Ground level','The root spread at its widest. Five legs, uneven on purpose.'],
+  2:['Treasure room','Root wall two thick, doorway punched through to the north.'],
+  5:['Trunk floor','Ceiling of the treasure room and the base of the staircase.'],
+  8:['Trunk','Plain wall. Keep the staircase climbing one block per layer.'],
+  12:['Mid landing','Plank landing with the stair shaft carried through it.'],
+  18:['Main room floor','The big one — room floor, deck, doorway and railing all meet here.'],
+  23:['Window line','Centre of all four round windows. Widest layer of the build.'],
+  26:['Loft floor','Second living floor. Bed goes against the south wall.'],
+  31:['Crown','Belly pulled almost back to trunk width, branch springing east.'],
+  33:['Sundeck','Roof deck, fenced, with a clearing in the leaves above it.'],
+  39:['Canopy core','Largest leaf blob. Everything here is decoration.']
+};
+const bpCv = $('#bpCanvas');
+let bpY = 18;
+const SPAN = 16;
+
+function drawLayer(y){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = bpCv.getBoundingClientRect();
+  const w = Math.max(260, rect.width || 700);
+  bpCv.width = Math.round(w * dpr);
+  bpCv.height = Math.round(w * dpr);
+  bpCv.style.height = w + 'px';
+  const ctx = bpCv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, w);
+
+  const pad = 26;
+  const n = SPAN * 2 + 1;
+  const cell = (w - pad * 2) / n;
+  const px = i => pad + i * cell;
+
+  // faint grid
+  ctx.strokeStyle = 'rgba(255,255,255,.06)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= n; i++){
+    ctx.beginPath(); ctx.moveTo(px(i), pad); ctx.lineTo(px(i), pad + n*cell); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad, px(i)); ctx.lineTo(pad + n*cell, px(i)); ctx.stroke();
+  }
+  // ghost of the layer below
+  if (y > 0){
+    ctx.fillStyle = 'rgba(160,190,230,.16)';
+    for (let x = -SPAN; x <= SPAN; x++) for (let z = -SPAN; z <= SPAN; z++)
+      if (get(x, y-1, z)) ctx.fillRect(px(x+SPAN)+1, px(z+SPAN)+1, cell-2, cell-2);
+  }
+  // this layer
+  const tally = {};
+  for (let x = -SPAN; x <= SPAN; x++) for (let z = -SPAN; z <= SPAN; z++){
+    const t = get(x, y, z);
+    if (!t) continue;
+    tally[t] = (tally[t] || 0) + 1;
+    ctx.fillStyle = shade(TYPES[t].col, 1.14);
+    ctx.fillRect(px(x+SPAN), px(z+SPAN), cell - 0.6, cell - 0.6);
+    ctx.strokeStyle = 'rgba(10,18,36,.55)';
+    ctx.strokeRect(px(x+SPAN) + .5, px(z+SPAN) + .5, cell - 1.6, cell - 1.6);
+  }
+  // centre cross
+  ctx.strokeStyle = 'rgba(255,203,61,.95)';
+  ctx.lineWidth = 2;
+  const c0 = px(SPAN), c1 = px(SPAN) + cell;
+  ctx.beginPath();
+  ctx.moveTo(c0 - cell*1.6, (c0+c1)/2); ctx.lineTo(c1 + cell*1.6, (c0+c1)/2);
+  ctx.moveTo((c0+c1)/2, c0 - cell*1.6); ctx.lineTo((c0+c1)/2, c1 + cell*1.6);
+  ctx.stroke();
+  ctx.strokeRect(c0, c0, cell, cell);
+
+  // compass + ruler
+  ctx.fillStyle = '#9FB6D6';
+  ctx.font = '700 11px ui-monospace,Consolas,monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('N', pad + n*cell/2, 16);
+  ctx.fillText('S', pad + n*cell/2, w - 8);
+  ctx.textAlign = 'left';
+  ctx.fillText('W', 4, pad + n*cell/2);
+  ctx.textAlign = 'right';
+  ctx.fillText('E', w - 4, pad + n*cell/2 );
+
+  // legend
+  const legend = $('#bpLegend');
+  const rows = Object.keys(tally).sort((a,b) => tally[b] - tally[a]);
+  legend.innerHTML = rows.length
+    ? rows.map(t => '<div><span class="swatch" style="background:' + TYPES[t].col + '"></span>' +
+        TYPES[t].name + '<span class="n">' + tally[t] + '</span></div>').join('')
+    : '<div style="color:#7F97BC">Nothing at this height — open sky.</div>';
+
+  const total = Object.values(tally).reduce((a,b) => a+b, 0);
+  const info = LAYER_INFO[y];
+  $('#bpTitle').textContent = info ? info[0] : (y > 33 ? 'Canopy' : y > 31 ? 'Crown' : 'Trunk / belly');
+  $('#bpDesc').textContent = (info ? info[1] + ' ' : '') + total + ' blocks in this layer.';
+  $('#bpY').textContent = y;
+  $('#bpSlider').value = y;
+}
+function setLayer(y){
+  bpY = Math.max(0, Math.min(HEIGHT - 1, y));
+  drawLayer(bpY);
+}
+$('#bpSlider').max = HEIGHT - 1;
+$('#bpSlider').addEventListener('input', e => setLayer(+e.target.value));
+$('#bpUp').addEventListener('click', () => setLayer(bpY + 1));
+$('#bpDown').addEventListener('click', () => setLayer(bpY - 1));
+$('#bpJump').innerHTML = Object.keys(LAYER_INFO)
+  .map(y => '<button class="btn mini" type="button" data-y="' + y + '">Y' + y + ' · ' + LAYER_INFO[y][0] + '</button>').join('');
+$('#bpJump').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) setLayer(+b.dataset.y);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea, select')) return;
+  const bp = $('#blueprint').getBoundingClientRect();
+  if (bp.top > window.innerHeight * 0.8 || bp.bottom < window.innerHeight * 0.2) return;
+  if (e.key === 'ArrowUp'){ setLayer(bpY + 1); e.preventDefault(); }
+  if (e.key === 'ArrowDown'){ setLayer(bpY - 1); e.preventDefault(); }
+});
+
+/* ============================================================
+   7. ROOMS, COMMANDS, FIXES, CHECKLIST
+   ============================================================ */
+const ROOMS = [
+  ['Treasure room','Y1–Y4', [
+    'Ring the wall with <b>chests and barrels</b> and leave the middle clear.',
+    'A stack of <b>gold and emerald blocks</b> under an item frame reads as loot without needing a mod.',
+    '<b>Glow lichen</b> on the root ceiling is the right light here — dim and green.',
+    'A <b>brewing stand</b> and a <b>cauldron</b> in the corner turn it into a workshop.'
+  ]],
+  ['Trunk stairwell','Y5–Y17', [
+    '<b>Oak stairs</b> spiralling one block per layer, hugging the wall.',
+    'A <b>lantern</b> hung from a <b>trapdoor</b> every fourth layer.',
+    'Break the climb with a landing at Y12 — a barrel and a chair make it feel used.',
+    '<b>Ladders</b> are the fallback if the spiral eats too much floor space.'
+  ]],
+  ['Main room','Y18–Y25', [
+    'Sofa: three <b>spruce stairs</b> facing in, <b>trapdoors</b> on the ends as arms, <b>carpet</b> on top for cushions.',
+    'TV: <b>black concrete</b> with an <b>item frame</b> on it, mounted between two windows.',
+    'Feature wall of <b>bookshelves</b> with a <b>lectern</b> in front of it.',
+    'Kitchen corner: <b>barrels</b>, a <b>smoker</b>, a <b>cauldron</b>, and a <b>composter</b> as a bin.',
+    'A <b>sea lantern</b> under the rug lights the whole floor invisibly.'
+  ]],
+  ['Loft','Y26–Y32', [
+    'Two <b>beds</b> against the south wall, under the curve where headroom is lowest.',
+    'A <b>glass floor panel</b> looking down into the main room is worth the four blocks.',
+    'Weapon wall: <b>item frames</b> in a row, plus an <b>armour stand</b> at the end.',
+    'Storage in the low edges where you cannot stand up anyway.'
+  ]],
+  ['Sundeck and branch','Y33 +', [
+    '<b>Fence</b> the rim, <b>lanterns</b> on posts at the four compass points.',
+    'A <b>campfire</b> here is visible for a long way at night, and safe on a plank deck as long as nothing flammable touches it.',
+    'Swing: three <b>chains</b> off the branch, then a ring of <b>mangrove roots</b> or a <b>cauldron</b> as the seat.',
+    '<b>Trapdoor</b> table and two <b>stair</b> chairs make it somewhere you actually sit.'
+  ]]
+];
+$('#rooms').innerHTML = ROOMS.map(([n,y,items]) =>
+  '<div class="card room"><h3>' + n + '</h3><span class="chip">' + y + '</span>' +
+  '<ul>' + items.map(i => '<li>' + i + '</li>').join('') + '</ul></div>').join('');
+
+const CMDS = [
+  ['Flatten the site','Stand on your centre block. Levels a 33&times;33 pad in one go — well under the 32,768 block fill limit.','/fill ~-16 ~-1 ~-16 ~16 ~-1 ~16 grass_block'],
+  ['Clear the air above','Wipes trees, grass and any earlier attempt out of the build volume.','/fill ~-16 ~ ~-16 ~16 ~20 ~16 air'],
+  ['Mark the centre','Gold is easy to spot from 40 blocks up. Replace it with dirt when you are done.','/setblock ~ ~ ~ gold_block'],
+  ['Place a log the right way up','Bedrock block states go in square brackets. Without this you get sideways bark.','/setblock ~ ~ ~ spruce_log ["pillar_axis":"y"]'],
+  ['Stop the sun moving','Build in permanent daylight and skip the mob problem entirely while you work.','/gamerule dodaylightcycle false'],
+  ['Creeper insurance','Mobs still spawn but they cannot blow holes in your trunk.','/gamerule mobgriefing false'],
+  ['No fall damage while decorating','Turn it back on when the build is finished.','/gamerule falldamage false'],
+  ['See what you are doing','Night vision for roughly 11 days, no particles.','/effect @s night_vision 999999 0 true'],
+  ['Restock scaffolding','Two stacks gets you from the ground to the crown and back.','/give @s scaffolding 128'],
+  ['Invisible lighting','Creative only. Place these in the canopy for a tree that glows at night.','/give @s light_block 64'],
+  ['Hop to the top','Faster than climbing when you are testing the canopy shape.','/tp @s ~ ~20 ~']
+];
+$('#cmds').innerHTML = CMDS.map(([h,p,c],i) =>
+  '<div class="card cmd"><div class="cmd-main"><h4>' + h + '</h4><p>' + p + '</p>' +
+  '<code id="c' + i + '">' + c + '</code></div>' +
+  '<button class="btn mini" type="button" data-copy="c' + i + '">Copy</button></div>').join('');
+$('#cmds').addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  const txt = document.getElementById(b.dataset.copy).textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('Command copied'), () => toast('Copy failed — select it by hand'));
+  else toast('Select the command to copy it');
+});
+
+const FIXES = [
+  ['My circle came out as a diamond','You are eyeballing it. Place the four cardinal points first, then the four diagonals, then fill the gaps — and check against the layer map for that Y. Circles in Minecraft are a lookup, not a freehand.'],
+  ['The trunk looks lumpy in a bad way','Good lumpy is gradual, bad lumpy is sudden. No layer should change radius by more than 2 blocks from the one below it. Fly out to 40 blocks and squint — anything that reads as a step needs a transition layer.'],
+  ['The belly looks like a ball on a stick','The flare is too fast. Spread the widening over 7 layers instead of 4, and pull the top back in slightly faster than you pushed it out so the shape is egg-like, not spherical.'],
+  ['I cannot reach the overhang','Scaffolding holds up to 6 blocks sideways from its support column. Build the column inside the trunk, walk it out through a window, and work back towards yourself.'],
+  ['Leaves keep vanishing','Leaves you place yourself never decay on Bedrock. If blocks are disappearing you are breaking naturally-grown leaves that were already there, or standing on them and mining down.'],
+  ['Mobs keep spawning inside','Hostile mobs need a block at light level 0. Set the time to midnight and walk every floor: the roots, the stairwell landing, the loft edges and both decks are the usual culprits.'],
+  ['The interior feels cramped','The trunk is only 7 blocks across inside. Move the staircase to ladders in the wall, or accept it — a tight stairwell makes the main room feel bigger when you step into it.'],
+  ['It is too tall for my base','Cut 4 layers out of the trunk between Y8 and Y15 and 3 out of the canopy. The shape survives losing about 8 blocks of height. Below that the belly stops reading.'],
+  ['I ran out of leaves halfway','Bone-meal saplings in a cleared patch and shear the results — a 5&times;5 oak grid regrows in minutes. Or finish the underside of the canopy with jungle leaves, which nobody will notice from the ground.']
+];
+$('#fixList').innerHTML = FIXES.map(([q,a]) =>
+  '<details class="fix card"><summary>' + q + '</summary><div class="fix-body">' + a + '</div></details>').join('');
+
+const FINAL = [
+  'All five root legs touch the ground with no floating blocks',
+  'Treasure room doorway lines up with the front deck above it',
+  'Staircase climbs the full trunk with no gaps or double steps',
+  'All four round windows are the same size and the same height',
+  'Front deck railing has exactly one gap, at the ladder',
+  'Ladder reaches from the ground to the deck without a jump',
+  'Loft and main room floors both have a clear stair shaft',
+  'Sundeck is fenced and lit at all four corners',
+  'Canopy has no floating leaf clumps',
+  'Clearing above the sundeck is open to the sky',
+  'Every floor tested at midnight for dark spots',
+  'Swing hangs from the branch and clears the ground',
+  'Storage labelled — item frames on chests save an hour later',
+  'Stood 60 blocks north at ground level and looked at it'
+];
+$('#finishList').innerHTML = FINAL.map((t,i) =>
+  '<label><input type="checkbox" data-f="' + i + '"><span>' + t + '</span></label>').join('');
+const savedFinal = store.get('final') || {};
+$$('#finishList input').forEach(cb => {
+  cb.checked = !!savedFinal[cb.dataset.f];
+  cb.addEventListener('change', () => {
+    const s = store.get('final') || {};
+    s[cb.dataset.f] = cb.checked;
+    store.set('final', s);
+  });
+});
+
+/* ============================================================
+   8. NAV HIGHLIGHT + BOOT
+   ============================================================ */
+const navLinks = $$('.nav a');
+const navObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting){
+      navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+    }
+  });
+}, {rootMargin:'-20% 0px -70% 0px'});
+$$('main section').forEach(s => navObserver.observe(s));
+
+function boot(){
+  heroFrame();
+  paintStage();
+  drawLayer(bpY);
+}
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    drawIso(heroCv, {rot:HERO_ROT, yCut:heroCut});
+    paintStage();
+    drawLayer(bpY);
+  }, 160);
+});
+boot();
+</script>
+</body>
+</html>
